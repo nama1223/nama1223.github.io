@@ -152,6 +152,10 @@
     .nav-link:hover { color: #01875f; }
     .nav-item.active .nav-link { color: #01875f; }
     .nav-item.active::after { content: ''; position: absolute; bottom: -8px; left: 0; right: 0; height: 3px; background-color: #01875f; border-top-left-radius: 3px; border-top-right-radius: 3px; }
+    .lang-switch { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: bold; padding: 6px 2px; }
+    .lang-switch span { cursor: pointer; color: #bdc1c6; }
+    .lang-switch span.on { color: #01875f; }
+    .lang-switch span.sep { color: #dadce0; cursor: default; }
     
     .main-content { max-width: 960px; margin: 0 auto; padding: 24px 16px; box-sizing: border-box; }
     .intro-section { margin-bottom: 24px; background: #fff; padding: 14px 16px; border-radius: 8px; border: 1px solid #e8eaed; }
@@ -224,6 +228,16 @@
                 const rawB64 = dataNode.textContent.trim();
                 const jsonString = decodeURIComponent(escape(atob(rawB64)));
                 const config = JSON.parse(jsonString);
+
+                let curLang = 'ja';
+                try { if (localStorage.getItem('namaStudioLang') === 'en') curLang = 'en'; } catch (e0) {}
+                let currentTab = 'apps';
+                const STR = {
+                    ja: { apps: 'アプリ', donation: '寄付について', author: '作者', contact: 'お問い合わせ', blog: '文章', priv: '非公開', noGenre: 'ジャンルが設定されていません。', noApps: 'アプリがありません', unnamedApp: '未命名アプリ', unnamedGenre: '未命名ジャンル', open: '開く', devSmart: 'スマ', devTablet: 'タブ', devPc: 'ＰＣ' },
+                    en: { apps: 'Apps', donation: 'Donations', author: 'Author', contact: 'Contact', blog: 'Articles', priv: 'Private', noGenre: 'No genres have been set up yet.', noApps: 'No apps yet', unnamedApp: 'Unnamed App', unnamedGenre: 'Unnamed Genre', open: 'Open', devSmart: 'Phone', devTablet: 'Tablet', devPc: 'PC' }
+                };
+                function L() { return STR[curLang] || STR.ja; }
+                function pick(base, en) { return (curLang === 'en' && en) ? en : (base || ''); }
                 
                 function escapeHtml(str) {
                     if (!str) return '';
@@ -240,11 +254,13 @@
                     return prefix + filePath;
                 }
 
+                function renderAll() {
+                document.documentElement.lang = curLang;
                 let genresHtml = '';
                 (config.genres || []).forEach(genre => {
                     let appsHtml = '';
                     (genre.apps || []).forEach(app => {
-                        const privateBadge = app.isPrivate ? \`<div class="private-badge">非公開</div>\` : '';
+                        const privateBadge = app.isPrivate ? \`<div class="private-badge">\${L().priv}</div>\` : '';
                         const privateDimClass = app.isPrivate ? 'private-dimmed' : '';
                         
                         const devs = app.devices || { smart: false, tablet: false, pc: false };
@@ -254,7 +270,7 @@
                         const langs = app.langs || { jp: true, en: false };
                         const jpClass = langs.jp ? 'active' : '';
                         const enClass = langs.en ? 'active' : '';
-                        const descHtml = app.intro ? \`<p class="app-desc">\${escapeHtml(app.intro)}</p>\` : '';
+                        const descHtml = (app.intro || app.introEn) ? \`<p class="app-desc">\${escapeHtml(pick(app.intro, app.introEn))}</p>\` : '';
                         
                         // パスの結合
                         const finalUrl = resolvePath(app.folder, app.url) || '#';
@@ -270,13 +286,13 @@
                                 <div class="app-card-details">
                                     <div class="app-meta">
                                         <img src="\${escapeHtml(finalIcon)}" class="app-icon" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\\\'http://www.w3.org/2000/svg\\\\' width=\\\\'32\\\\' height=\\\\'32\\\\' viewBox=\\\\'0 0 32 32\\\\'><rect width=\\\\'32\\\\' height=\\\\'32\\\\' fill=\\\\'%23f1f3f4\\\\'/><circle cx=\\\\'16\\\\' cy=\\\\'16\\\\' r=\\\\'8\\\\' fill=\\\\'%23bdc1c6\\\\'/></svg>';">
-                                        <h3 class="app-name">\${escapeHtml(app.name || '未命名アプリ')}</h3>
+                                        <h3 class="app-name">\${escapeHtml(pick(app.name, app.nameEn) || L().unnamedApp)}</h3>
                                     </div>
                                     \${descHtml}
                                     <div class="device-tabs">
-                                        <span class="device-tab \${smartClass}">スマ</span>
-                                        <span class="device-tab \${tabletClass}">タブ</span>
-                                        <span class="device-tab \${pcClass}">ＰＣ</span>
+                                        <span class="device-tab \${smartClass}">\${L().devSmart}</span>
+                                        <span class="device-tab \${tabletClass}">\${L().devTablet}</span>
+                                        <span class="device-tab \${pcClass}">\${L().devPc}</span>
                                         <span class="device-tab \${jpClass}" style="margin-left:auto;">JP</span>
                                         <span class="device-tab \${enClass}">EN</span>
                                     </div>
@@ -287,22 +303,22 @@
 
                     genresHtml += \`
                         <section class="genre-section">
-                            <h2 class="genre-title">\${escapeHtml(genre.name || '未命名ジャンル')}</h2>
+                            <h2 class="genre-title">\${escapeHtml(pick(genre.name, genre.nameEn) || L().unnamedGenre)}</h2>
                             <div class="apps-grid">
-                                \${appsHtml || '<div style="grid-column: 1/-1; color:#5f6368; font-size:13px; padding:16px 0;">アプリがありません</div>'}
+                                \${appsHtml || ('<div style="grid-column: 1/-1; color:#5f6368; font-size:13px; padding:16px 0;">' + L().noApps + '</div>')}
                             </div>
                         </section>
                     \`;
                 });
 
-                const introHtml = config.siteIntro ? \`<div class="intro-section"><p class="intro-text">\${escapeHtml(config.siteIntro)}</p></div>\` : '';
+                const introHtml = (config.siteIntro || config.siteIntroEn) ? \`<div class="intro-section"><p class="intro-text">\${escapeHtml(pick(config.siteIntro, config.siteIntroEn))}</p></div>\` : '';
                 const blogUrl = (config.blogUrl || '').trim();
-                const blogNavHtml = blogUrl ? \`<li class=\"nav-item\" data-tab=\"blog\"><a href=\"#\" class=\"nav-link\">文章</a></li>\` : '';
-                const blogViewHtml = blogUrl ? \`<div id=\"view-blog\" style=\"display:none\"><iframe id=\"blogFrame\" class=\"blog-frame\" title=\"文章\"></iframe></div>\` : '';
+                const blogNavHtml = blogUrl ? \`<li class=\"nav-item\" data-tab=\"blog\"><a href=\"#\" class=\"nav-link\">\${L().blog}</a></li>\` : '';
+                const blogViewHtml = blogUrl ? \`<div id=\"view-blog\" style=\"display:\${currentTab === 'blog' ? '' : 'none'}\"><iframe id=\"blogFrame\" class=\"blog-frame\" title=\"文章\"></iframe></div>\` : '';
 
                 window.copyTextLink = function(el) {
                     const text = el.getAttribute('data-copy') || '';
-                    const done = () => { const orig = el.textContent; el.textContent = 'コピーしました！'; setTimeout(() => { el.textContent = orig; }, 1600); };
+                    const done = () => { const orig = el.textContent; el.textContent = (document.documentElement.lang === 'en' ? 'Copied!' : 'コピーしました！'); setTimeout(() => { el.textContent = orig; }, 1600); };
                     const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); };
                     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done).catch(() => { fallback(); done(); }); } else { fallback(); done(); }
                     return false;
@@ -322,10 +338,12 @@
 
                 function pageHtml(key) {
                     const p = (config.pages || {})[key] || {};
-                    let h = '<section class="page-section">' + pageBlocksHtml(p);
+                    const useEn = curLang === 'en' && p.en && Array.isArray(p.en.blocks) && p.en.blocks.length > 0;
+                    const src = useEn ? p.en : p;
+                    let h = '<section class="page-section">' + pageBlocksHtml(src);
                     const url = key === 'donation' ? (p.linkUrl || '') : (key === 'contact' ? (p.formUrl || '') : '');
-                    const label = key === 'donation' ? (p.linkLabel || '') : (key === 'contact' ? (p.formLabel || '') : '');
-                    if (url) h += '<a class="page-btn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(label || '開く') + '</a>';
+                    const label = key === 'donation' ? ((useEn && p.en.linkLabel) ? p.en.linkLabel : (p.linkLabel || '')) : (key === 'contact' ? ((useEn && p.en.formLabel) ? p.en.formLabel : (p.formLabel || '')) : '');
+                    if (url) h += '<a class="page-btn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(label || L().open) + '</a>';
                     return h + '</section>';
                 }
 
@@ -338,23 +356,24 @@
                             </div>
                             <nav>
                                 <ul class="nav-menu">
-                                    <li class="nav-item active" data-tab="apps"><a href="#" class="nav-link">アプリ</a></li>
-                                    <li class="nav-item" data-tab="donation"><a href="#" class="nav-link">寄付について</a></li>
-                                    <li class="nav-item" data-tab="author"><a href="#" class="nav-link">作者</a></li>
-                                    <li class="nav-item" data-tab="contact"><a href="#" class="nav-link">お問い合わせ</a></li>
+                                    <li class="nav-item \${currentTab === 'apps' ? 'active' : ''}" data-tab="apps"><a href="#" class="nav-link">\${L().apps}</a></li>
+                                    <li class="nav-item \${currentTab === 'donation' ? 'active' : ''}" data-tab="donation"><a href="#" class="nav-link">\${L().donation}</a></li>
+                                    <li class="nav-item \${currentTab === 'author' ? 'active' : ''}" data-tab="author"><a href="#" class="nav-link">\${L().author}</a></li>
+                                    <li class="nav-item \${currentTab === 'contact' ? 'active' : ''}" data-tab="contact"><a href="#" class="nav-link">\${L().contact}</a></li>
                                     \${blogNavHtml}
+                                    <li class="lang-switch"><span data-lang="ja" class="\${curLang === 'ja' ? 'on' : ''}">JP</span><span class="sep">|</span><span data-lang="en" class="\${curLang === 'en' ? 'on' : ''}">EN</span></li>
                                 </ul>
                             </nav>
                         </div>
                     </header>
                     <main class="main-content">
-                        <div id="view-apps">
+                        <div id="view-apps" style="display:\${currentTab === 'apps' ? '' : 'none'}">
                             \${introHtml}
-                            \${genresHtml || '<div style="color:#5f6368; text-align:center; padding:40px 0;">ジャンルが設定されていません。</div>'}
+                            \${genresHtml || ('<div style="color:#5f6368; text-align:center; padding:40px 0;">' + L().noGenre + '</div>')}
                         </div>
-                        <div id="view-donation" style="display:none">\${pageHtml('donation')}</div>
-                        <div id="view-author" style="display:none">\${pageHtml('author')}</div>
-                        <div id="view-contact" style="display:none">\${pageHtml('contact')}</div>
+                        <div id="view-donation" style="display:\${currentTab === 'donation' ? '' : 'none'}">\${pageHtml('donation')}</div>
+                        <div id="view-author" style="display:\${currentTab === 'author' ? '' : 'none'}">\${pageHtml('author')}</div>
+                        <div id="view-contact" style="display:\${currentTab === 'contact' ? '' : 'none'}">\${pageHtml('contact')}</div>
                         \${blogViewHtml}
                     </main>
                 \`;
@@ -363,6 +382,7 @@
                     item.addEventListener('click', function(e) {
                         e.preventDefault();
                         const tab = item.getAttribute('data-tab');
+                        currentTab = tab;
                         try { localStorage.setItem('namaStudioTab', tab); } catch (err2) {}
                         document.body.classList.toggle('blog-mode', tab === 'blog');
                         document.querySelectorAll('.nav-item[data-tab]').forEach(function(n) { n.classList.toggle('active', n === item); });
@@ -376,6 +396,17 @@
                         });
                     });
                 });
+
+                document.querySelectorAll('.lang-switch span[data-lang]').forEach(function(sp) {
+                    sp.addEventListener('click', function() {
+                        const nl = sp.getAttribute('data-lang');
+                        if (nl && nl !== curLang) { curLang = nl; try { localStorage.setItem('namaStudioLang', nl); } catch (err5) {} renderAll(); }
+                    });
+                });
+                if (currentTab === 'blog') { const bf2 = document.getElementById('blogFrame'); if (bf2 && !bf2.getAttribute('src')) bf2.setAttribute('src', blogUrl); }
+                }
+
+                renderAll();
 
                 // リロード／戻る・進むの時だけ、前回開いていたタブを復元する（直打ち・リンク経由はアプリタブ）
                 try {
@@ -413,7 +444,8 @@
                     { heading: "お礼", body: "（支援してくれた人へのお礼を書く欄）" }
                 ],
                 linkUrl: "",
-                linkLabel: "🎁 ほしいものリストを開く"
+                linkLabel: "🎁 ほしいものリストを開く",
+                en: { blocks: [], linkLabel: "", formLabel: "" }
             },
             author: {
                 blocks: [
@@ -422,7 +454,8 @@
                     { heading: "音楽活動", body: "（所属している団体、担当楽器、演奏歴などを書く欄）" },
                     { heading: "開発について", body: "（アプリ開発の進め方や、使っている道具について書く欄）" },
                     { heading: "このサイトについて", body: "（更新の方針や、公開範囲について書く欄）" }
-                ]
+                ],
+                en: { blocks: [], linkLabel: "", formLabel: "" }
             },
             contact: {
                 blocks: [
@@ -430,13 +463,15 @@
                     { heading: "それでも伝えたいことがある場合", body: "下のボタンからフォームを開いて送信してください。\n（ボタンは「フォームURL」欄を設定すると表示されます）" }
                 ],
                 formUrl: "https://forms.gle/DajdYBhJhJrD7rq48",
-                formLabel: "📮 お問い合わせフォームを開く"
+                formLabel: "📮 お問い合わせフォームを開く",
+                en: { blocks: [], linkLabel: "", formLabel: "" }
             }
         };
 
         const DEFAULT_CONFIG = {
             siteName: "Nama Studio ─ナマスタ─",
             siteIntro: "自作アプリの公開ポータルサイトです。音楽系アプリや便利ツールなどを公開しています。",
+            siteIntroEn: "",
             logoSrc: "NamaStudioLogoHalf.png",
             blogUrl: "",
             pages: DEFAULT_PAGES,
@@ -444,12 +479,15 @@
                 {
                     id: "genre_1",
                     name: "音楽系",
+                    nameEn: "",
                     apps: [
                         {
                             id: "app_1",
                             folder: "apps/namameto", // デフォルトのフォルダ階層例
                             name: "NamaMeto App",
+                            nameEn: "",
                             intro: "直感的に操作できるシンプルな音楽アプリです。",
+                            introEn: "",
                             url: "NamaMetoStore.html",
                             icon: "NamaStudioLogoHalf.png",
                             screenshot: "",
@@ -463,6 +501,12 @@
         };
 
         let APP_CONFIG = null;
+        let EDIT_LANG = 'ja';
+        try { if (localStorage.getItem('namaStudioEditorLang') === 'en') EDIT_LANG = 'en'; } catch (e) {}
+        function setEditLang(l) { EDIT_LANG = l; try { localStorage.setItem('namaStudioEditorLang', l); } catch (e) {} renderEditor(); renderPreview(); }
+        function pageObj(page) { const p = APP_CONFIG.pages[page]; if (EDIT_LANG === 'en') { if (!p.en) p.en = { blocks: [], linkLabel: '', formLabel: '' }; if (!Array.isArray(p.en.blocks)) p.en.blocks = []; return p.en; } return p; }
+        function pv(base, en) { return (EDIT_LANG === 'en' && en) ? en : (base || ''); }
+        function pvStr() { return EDIT_LANG === 'en' ? { apps: 'Apps', donation: 'Donations', author: 'Author', contact: 'Contact', blog: 'Articles', priv: 'Private', noApps: 'No apps registered yet', devSmart: 'Phone', devTablet: 'Tablet', devPc: 'PC' } : { apps: 'アプリ', donation: '寄付について', author: '作者', contact: 'お問い合わせ', blog: '文章', priv: '非公開', noApps: 'アプリが登録されていません', devSmart: 'スマ', devTablet: 'タブ', devPc: 'ＰＣ' }; }
 
         function initApp() {
             // V5キーを優先、なければV4キーからデータを引き継ぐ
@@ -545,20 +589,23 @@
             let merged = {};
             merged.siteName = loadedData.siteName || DEFAULT_CONFIG.siteName;
             merged.siteIntro = loadedData.siteIntro !== undefined ? loadedData.siteIntro : DEFAULT_CONFIG.siteIntro;
+            merged.siteIntroEn = loadedData.siteIntroEn !== undefined ? loadedData.siteIntroEn : '';
             merged.logoSrc = loadedData.logoSrc || DEFAULT_CONFIG.logoSrc;
             merged.blogUrl = loadedData.blogUrl !== undefined ? loadedData.blogUrl : DEFAULT_CONFIG.blogUrl;
             
             merged.genres = [];
             if (Array.isArray(loadedData.genres)) {
                 loadedData.genres.forEach(g => {
-                    let genre = { id: g.id || "genre_" + Math.random(), name: g.name || "未命名ジャンル", apps: [] };
+                    let genre = { id: g.id || "genre_" + Math.random(), name: g.name || "未命名ジャンル", nameEn: g.nameEn || "", apps: [] };
                     if (Array.isArray(g.apps)) {
                         g.apps.forEach(a => {
                             genre.apps.push({
                                 id: a.id || "app_" + Math.random(),
                                 folder: a.folder !== undefined ? a.folder : "", // 旧データ(V4)は空欄として読み込む
                                 name: a.name || "未命名アプリ",
+                                nameEn: a.nameEn || "",
                                 intro: a.intro !== undefined ? a.intro : "",
+                                introEn: a.introEn !== undefined ? a.introEn : "",
                                 url: a.url || "#",
                                 icon: a.icon || "",
                                 screenshot: a.screenshot || "",
@@ -580,7 +627,12 @@
                     linkUrl: ld.linkUrl || '',
                     linkLabel: ld.linkLabel !== undefined ? ld.linkLabel : (dflt.linkLabel || ''),
                     formUrl: ld.formUrl || '',
-                    formLabel: ld.formLabel !== undefined ? ld.formLabel : (dflt.formLabel || '')
+                    formLabel: ld.formLabel !== undefined ? ld.formLabel : (dflt.formLabel || ''),
+                    en: {
+                        blocks: resolvePageBlocks(ld.en || {}, { blocks: [] }),
+                        linkLabel: (ld.en && ld.en.linkLabel !== undefined) ? ld.en.linkLabel : '',
+                        formLabel: (ld.en && ld.en.formLabel !== undefined) ? ld.en.formLabel : ''
+                    }
                 };
             });
             return merged;
@@ -659,22 +711,22 @@
         }
 
         // --- ジャンル・アプリの操作 ---
-        function updateGenreName(gIdx, val) { APP_CONFIG.genres[gIdx].name = val; saveToStorage(); renderPreview(); }
-        function addGenre() { APP_CONFIG.genres.push({ id: "genre_" + Date.now(), name: "新しいジャンル", apps: [] }); saveToStorage(); renderEditor(); renderPreview(); }
+        function updateGenreName(gIdx, val) { if (EDIT_LANG === 'en') { APP_CONFIG.genres[gIdx].nameEn = val; } else { APP_CONFIG.genres[gIdx].name = val; } saveToStorage(); renderPreview(); }
+        function addGenre() { APP_CONFIG.genres.push({ id: "genre_" + Date.now(), name: "新しいジャンル", nameEn: "", apps: [] }); saveToStorage(); renderEditor(); renderPreview(); }
         function deleteGenre(gIdx) { if(confirm("このジャンルとアプリを削除しますか？")) { APP_CONFIG.genres.splice(gIdx, 1); saveToStorage(); renderEditor(); renderPreview(); } }
         function moveGenre(gIdx, dir) { if (dir === -1 && gIdx === 0) return; if (dir === 1 && gIdx === APP_CONFIG.genres.length - 1) return; const target = gIdx + dir; const temp = APP_CONFIG.genres[gIdx]; APP_CONFIG.genres[gIdx] = APP_CONFIG.genres[target]; APP_CONFIG.genres[target] = temp; saveToStorage(); renderEditor(); renderPreview(); }
         
-        function updateAppField(gIdx, aIdx, field, val) { APP_CONFIG.genres[gIdx].apps[aIdx][field] = val; saveToStorage(); renderPreview(); }
+        function updateAppField(gIdx, aIdx, field, val) { if (EDIT_LANG === 'en' && (field === 'name' || field === 'intro')) field = field + 'En'; APP_CONFIG.genres[gIdx].apps[aIdx][field] = val; saveToStorage(); renderPreview(); }
         function updateAppDevice(gIdx, aIdx, device, checked) { APP_CONFIG.genres[gIdx].apps[aIdx].devices[device] = checked; saveToStorage(); renderPreview(); }
         function updateAppLang(gIdx, aIdx, lang, checked) { if (!APP_CONFIG.genres[gIdx].apps[aIdx].langs) APP_CONFIG.genres[gIdx].apps[aIdx].langs = { jp: true, en: false }; APP_CONFIG.genres[gIdx].apps[aIdx].langs[lang] = checked; saveToStorage(); renderPreview(); }
-        function addApp(gIdx) { APP_CONFIG.genres[gIdx].apps.push({ id: "app_" + Date.now(), folder: "", name: "新着アプリ", intro: "", url: "#", icon: "", screenshot: "", devices: { smart: true, tablet: false, pc: false }, langs: { jp: true, en: false }, isPrivate: false }); saveToStorage(); renderEditor(); renderPreview(); }
+        function addApp(gIdx) { APP_CONFIG.genres[gIdx].apps.push({ id: "app_" + Date.now(), folder: "", name: "新着アプリ", nameEn: "", intro: "", introEn: "", url: "#", icon: "", screenshot: "", devices: { smart: true, tablet: false, pc: false }, langs: { jp: true, en: false }, isPrivate: false }); saveToStorage(); renderEditor(); renderPreview(); }
         function deleteApp(gIdx, aIdx) { APP_CONFIG.genres[gIdx].apps.splice(aIdx, 1); saveToStorage(); renderEditor(); renderPreview(); }
         function moveApp(gIdx, aIdx, dir) { const apps = APP_CONFIG.genres[gIdx].apps; if (dir === -1 && aIdx === 0) return; if (dir === 1 && aIdx === apps.length - 1) return; const target = aIdx + dir; const temp = apps[aIdx]; apps[aIdx] = apps[target]; apps[target] = temp; saveToStorage(); renderEditor(); renderPreview(); }
 
         let currentTab = 'apps';
 
         function switchTab(tab) { currentTab = tab; renderEditor(); renderPreview(); }
-        function updatePageField(page, field, val) { if (APP_CONFIG.pages && APP_CONFIG.pages[page]) { APP_CONFIG.pages[page][field] = val; saveToStorage(); renderPreview(); } }
+        function updatePageField(page, field, val) { const base = APP_CONFIG.pages && APP_CONFIG.pages[page]; if (!base) return; if (field === 'linkUrl' || field === 'formUrl') { base[field] = val; } else { pageObj(page)[field] = val; } saveToStorage(); renderPreview(); }
 
         window.copyTextLink = function(el) {
             const text = el.getAttribute('data-copy') || '';
@@ -697,18 +749,20 @@
 
         function pageHtmlPreview(key) {
             const p = (APP_CONFIG.pages || {})[key] || {};
-            let h = '<section class="page-section">' + pageBlocksHtml(p);
+            const useEn = EDIT_LANG === 'en' && p.en && Array.isArray(p.en.blocks) && p.en.blocks.length > 0;
+            const src = useEn ? p.en : p;
+            let h = '<section class="page-section">' + pageBlocksHtml(src);
             const url = key === 'donation' ? (p.linkUrl || '') : (key === 'contact' ? (p.formUrl || '') : '');
-            const label = key === 'donation' ? (p.linkLabel || '') : (key === 'contact' ? (p.formLabel || '') : '');
-            if (url) h += '<a class="page-btn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(label || '開く') + '</a>';
+            const label = key === 'donation' ? ((useEn && p.en.linkLabel) ? p.en.linkLabel : (p.linkLabel || '')) : (key === 'contact' ? ((useEn && p.en.formLabel) ? p.en.formLabel : (p.formLabel || '')) : '');
+            if (url) h += '<a class="page-btn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(label || (EDIT_LANG === 'en' ? 'Open' : '開く')) + '</a>';
             return h + '</section>';
         }
 
         // --- 本文ブロックの操作（入力は自動保存＋プレビュー再描画、構造変更は編集欄も再描画） ---
-        function updateBlockField(page, bIdx, field, val) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page]; if (p && Array.isArray(p.blocks) && p.blocks[bIdx]) { p.blocks[bIdx][field] = val; saveToStorage(); renderPreview(); } }
-        function addBlock(page) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page]; if (!p) return; if (!Array.isArray(p.blocks)) p.blocks = []; p.blocks.push({ heading: '', body: '' }); saveToStorage(); renderEditor(); renderPreview(); }
-        function deleteBlock(page, bIdx) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page]; if (!p || !Array.isArray(p.blocks)) return; p.blocks.splice(bIdx, 1); saveToStorage(); renderEditor(); renderPreview(); }
-        function moveBlock(page, bIdx, dir) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page]; if (!p || !Array.isArray(p.blocks)) return; const t = bIdx + dir; if (t < 0 || t >= p.blocks.length) return; const tmp = p.blocks[bIdx]; p.blocks[bIdx] = p.blocks[t]; p.blocks[t] = tmp; saveToStorage(); renderEditor(); renderPreview(); }
+        function updateBlockField(page, bIdx, field, val) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page] ? pageObj(page) : null; if (p && Array.isArray(p.blocks) && p.blocks[bIdx]) { p.blocks[bIdx][field] = val; saveToStorage(); renderPreview(); } }
+        function addBlock(page) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page] ? pageObj(page) : null; if (!p) return; if (!Array.isArray(p.blocks)) p.blocks = []; p.blocks.push({ heading: '', body: '' }); saveToStorage(); renderEditor(); renderPreview(); }
+        function deleteBlock(page, bIdx) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page] ? pageObj(page) : null; if (!p || !Array.isArray(p.blocks)) return; p.blocks.splice(bIdx, 1); saveToStorage(); renderEditor(); renderPreview(); }
+        function moveBlock(page, bIdx, dir) { const p = APP_CONFIG.pages && APP_CONFIG.pages[page] ? pageObj(page) : null; if (!p || !Array.isArray(p.blocks)) return; const t = bIdx + dir; if (t < 0 || t >= p.blocks.length) return; const tmp = p.blocks[bIdx]; p.blocks[bIdx] = p.blocks[t]; p.blocks[t] = tmp; saveToStorage(); renderEditor(); renderPreview(); }
 
         function tabBarHtml() {
             const tabs = [['apps', 'アプリ'], ['donation', '寄付について'], ['author', '作者'], ['contact', 'お問い合わせ']];
@@ -721,9 +775,9 @@
         }
 
         function pageEditorHtml(tab) {
-            const p = APP_CONFIG.pages[tab];
+            const p = pageObj(tab); const base = APP_CONFIG.pages[tab];
             const titles = { donation: '寄付について', author: '作者', contact: 'お問い合わせ' };
-            let h = '<div class="section-title">' + titles[tab] + ' ページ編集</div>';
+            let h = '<div class="section-title">' + titles[tab] + ' ページ編集' + (EDIT_LANG === 'en' ? '（英語版を編集中）' : '') + '</div>';
             h += '<p style="font-size:12px; color:#5f6368; margin:0 0 12px 0;">本文は「見出し＋本文」のブロック単位で編集します。本文欄は改行・HTMLタグが使えます。見出しを空欄にすると、見出しなしの本文として表示されます。</p>';
             const blocks = Array.isArray(p.blocks) ? p.blocks : [];
             blocks.forEach(function(b, bIdx) {
@@ -740,11 +794,11 @@
             });
             h += '<button class="btn btn-secondary" style="margin-bottom:16px;" onclick="addBlock(\'' + tab + '\')">＋ ブロックを追加</button>';
             if (tab === 'donation') {
-                h += '<div class="form-group"><label>ほしいものリストのURL（ボタン用・空欄ならボタンなし）</label><input type="text" value="' + escapeHtml(p.linkUrl || '') + '" oninput="updatePageField(\'donation\', \'linkUrl\', this.value)"></div>';
+                h += '<div class="form-group"><label>ほしいものリストのURL（ボタン用・空欄ならボタンなし）</label><input type="text" value="' + escapeHtml(base.linkUrl || '') + '" oninput="updatePageField(\'donation\', \'linkUrl\', this.value)"></div>';
                 h += '<div class="form-group"><label>リンクボタンの文言</label><input type="text" value="' + escapeHtml(p.linkLabel || '') + '" oninput="updatePageField(\'donation\', \'linkLabel\', this.value)"></div>';
             }
             if (tab === 'contact') {
-                h += '<div class="form-group"><label>フォームのURL（Googleフォーム等・空欄ならボタンなし）</label><input type="text" value="' + escapeHtml(p.formUrl || '') + '" oninput="updatePageField(\'contact\', \'formUrl\', this.value)"></div>';
+                h += '<div class="form-group"><label>フォームのURL（Googleフォーム等・空欄ならボタンなし）</label><input type="text" value="' + escapeHtml(base.formUrl || '') + '" oninput="updatePageField(\'contact\', \'formUrl\', this.value)"></div>';
                 h += '<div class="form-group"><label>フォームボタンの文言</label><input type="text" value="' + escapeHtml(p.formLabel || '') + '" oninput="updatePageField(\'contact\', \'formLabel\', this.value)"></div>';
             }
             return h;
@@ -769,6 +823,12 @@
                     ※入力内容はブラウザに自動保存されます | <button class="reset-btn" onclick="resetData()">初期状態にリセット</button>
                 </div>
 
+                <div style="display:flex; gap:6px; align-items:center; margin-bottom:16px; flex-wrap:wrap;">
+                    <span style="font-size:12px; color:#5f6368; font-weight:bold;">編集言語:</span>
+                    <button class="btn ${EDIT_LANG === 'ja' ? '' : 'btn-secondary'} btn-sm" onclick="setEditLang('ja')">日本語</button>
+                    <button class="btn ${EDIT_LANG === 'en' ? '' : 'btn-secondary'} btn-sm" onclick="setEditLang('en')">English</button>
+                    ${EDIT_LANG === 'en' ? '<span style="font-size:12px; color:#d93025;">英語版を編集中です。空欄の項目は日本語がそのまま表示されます</span>' : ''}
+                </div>
                 ${tabBarHtml()}
                 <div class="section-title">ストア全体設定</div>
                 <div class="form-group">
@@ -776,8 +836,8 @@
                     <input type="text" value="${escapeHtml(APP_CONFIG.siteName)}" oninput="APP_CONFIG.siteName=this.value; saveToStorage(); renderPreview();">
                 </div>
                 <div class="form-group">
-                    <label>サイト紹介文</label>
-                    <textarea rows="2" oninput="APP_CONFIG.siteIntro=this.value; saveToStorage(); renderPreview();">${escapeHtml(APP_CONFIG.siteIntro)}</textarea>
+                    <label>サイト紹介文${EDIT_LANG === 'en' ? '（English）' : ''}</label>
+                    <textarea rows="2" oninput="if(EDIT_LANG==='en'){APP_CONFIG.siteIntroEn=this.value;}else{APP_CONFIG.siteIntro=this.value;} saveToStorage(); renderPreview();">${escapeHtml(EDIT_LANG === 'en' ? (APP_CONFIG.siteIntroEn || '') : APP_CONFIG.siteIntro)}</textarea>
                 </div>
                 <div class="form-group">
                     <label>サイトロゴ画像パス</label>
@@ -805,7 +865,7 @@
                 html += `
                     <div class="genre-block">
                         <div class="genre-header">
-                            <input type="text" value="${escapeHtml(genre.name)}" style="font-weight:bold; flex:1;" oninput="updateGenreName(${gIdx}, this.value)" placeholder="ジャンル名を入力">
+                            <input type="text" value="${escapeHtml(EDIT_LANG === 'en' ? (genre.nameEn || '') : genre.name)}" style="font-weight:bold; flex:1;" oninput="updateGenreName(${gIdx}, this.value)" placeholder="ジャンル名を入力">
                             <div class="genre-ctrls">
                                 <button class="btn btn-secondary btn-sm" onclick="moveGenre(${gIdx}, -1)">▲</button>
                                 <button class="btn btn-secondary btn-sm" onclick="moveGenre(${gIdx}, 1)">▼</button>
@@ -834,11 +894,11 @@
                             </div>
                             <div class="form-group">
                                 <label>アプリ名</label>
-                                <input type="text" value="${escapeHtml(app.name)}" oninput="updateAppField(${gIdx}, ${aIdx}, 'name', this.value)">
+                                <input type="text" value="${escapeHtml(EDIT_LANG === 'en' ? (app.nameEn || '') : app.name)}" oninput="updateAppField(${gIdx}, ${aIdx}, 'name', this.value)">
                             </div>
                             <div class="form-group">
                                 <label>アプリ紹介文 (1〜2行程度)</label>
-                                <textarea rows="2" oninput="updateAppField(${gIdx}, ${aIdx}, 'intro', this.value)" placeholder="紹介文を入力...">${escapeHtml(app.intro)}</textarea>
+                                <textarea rows="2" oninput="updateAppField(${gIdx}, ${aIdx}, 'intro', this.value)" placeholder="紹介文を入力...">${escapeHtml(EDIT_LANG === 'en' ? (app.introEn || '') : app.intro)}</textarea>
                             </div>
                             <div class="form-group">
                                 <label>🔗 リンク先URL (ファイル名のみ)</label>
@@ -898,7 +958,7 @@
             APP_CONFIG.genres.forEach(genre => {
                 let appsHtml = '';
                 genre.apps.forEach(app => {
-                    const privateBadge = app.isPrivate ? `<div class="private-badge">非公開</div>` : '';
+                    const privateBadge = app.isPrivate ? `<div class="private-badge">${pvStr().priv}</div>` : '';
                     const privateDimClass = app.isPrivate ? 'private-dimmed' : ''; 
                     
                     const smartClass = app.devices.smart ? 'active' : '';
@@ -907,7 +967,7 @@
                     const langs = app.langs || { jp: true, en: false };
                     const jpClass = langs.jp ? 'active' : '';
                     const enClass = langs.en ? 'active' : '';
-                    const descHtml = app.intro ? `<p class="app-desc">${escapeHtml(app.intro)}</p>` : '';
+                    const descHtml = (app.intro || app.introEn) ? `<p class="app-desc">${escapeHtml(pv(app.intro, app.introEn))}</p>` : '';
                     
                     // パスの結合
                     const finalUrl = resolvePath(app.folder, app.url) || '#';
@@ -923,13 +983,13 @@
                             <div class="app-card-details">
                                 <div class="app-meta">
                                     <img src="${escapeHtml(finalIcon)}" class="app-icon" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'32\\' height=\\'32\\' viewBox=\\'0 0 32 32\\'><rect width=\\'32\\' height=\\'32\\' fill=\\'%23f1f3f4\\'/><circle cx=\\'16\\' cy=\\'16\\' r=\\'8\\' fill=\\'%23bdc1c6\\'/></svg>';">
-                                    <h3 class="app-name">${escapeHtml(app.name || '未命名アプリ')}</h3>
+                                    <h3 class="app-name">${escapeHtml(pv(app.name, app.nameEn) || (EDIT_LANG === 'en' ? 'Unnamed App' : '未命名アプリ'))}</h3>
                                 </div>
                                 ${descHtml}
                                 <div class="device-tabs">
-                                    <span class="device-tab ${smartClass}">スマ</span>
-                                    <span class="device-tab ${tabletClass}">タブ</span>
-                                    <span class="device-tab ${pcClass}">ＰＣ</span>
+                                    <span class="device-tab ${smartClass}">${pvStr().devSmart}</span>
+                                    <span class="device-tab ${tabletClass}">${pvStr().devTablet}</span>
+                                    <span class="device-tab ${pcClass}">${pvStr().devPc}</span>
                                     <span class="device-tab ${jpClass}" style="margin-left:auto;">JP</span>
                                     <span class="device-tab ${enClass}">EN</span>
                                 </div>
@@ -940,15 +1000,15 @@
 
                 genresHtml += `
                     <section class="genre-section">
-                        <h2 class="genre-title">${escapeHtml(genre.name || '未命名ジャンル')}</h2>
+                        <h2 class="genre-title">${escapeHtml(pv(genre.name, genre.nameEn) || (EDIT_LANG === 'en' ? 'Unnamed Genre' : '未命名ジャンル'))}</h2>
                         <div class="apps-grid">
-                            ${appsHtml || '<div style="grid-column: 1/-1; color:#9aa0a6; font-size:13px; padding:8px 0;">アプリが登録されていません</div>'}
+                            ${appsHtml || ('<div style="grid-column: 1/-1; color:#9aa0a6; font-size:13px; padding:8px 0;">' + pvStr().noApps + '</div>')}
                         </div>
                     </section>
                 `;
             });
 
-            const introHtml = APP_CONFIG.siteIntro ? `<div class="intro-section"><p class="intro-text">${escapeHtml(APP_CONFIG.siteIntro)}</p></div>` : '';
+            const introHtml = (APP_CONFIG.siteIntro || APP_CONFIG.siteIntroEn) ? `<div class="intro-section"><p class="intro-text">${escapeHtml(pv(APP_CONFIG.siteIntro, APP_CONFIG.siteIntroEn))}</p></div>` : '';
 
             document.getElementById('preview-panel').innerHTML = `
                 <div class="store-top-view">
@@ -960,11 +1020,11 @@
                             </div>
                             <nav>
                                 <ul class="nav-menu">
-                                    <li class="nav-item ${currentTab === 'apps' ? 'active' : ''}" onclick="switchTab('apps')"><a class="nav-link">アプリ</a></li>
-                                    <li class="nav-item ${currentTab === 'donation' ? 'active' : ''}" onclick="switchTab('donation')"><a class="nav-link">寄付について</a></li>
-                                    <li class="nav-item ${currentTab === 'author' ? 'active' : ''}" onclick="switchTab('author')"><a class="nav-link">作者</a></li>
-                                    <li class="nav-item ${currentTab === 'contact' ? 'active' : ''}" onclick="switchTab('contact')"><a class="nav-link">お問い合わせ</a></li>
-                                    ${APP_CONFIG.blogUrl ? '<li class="nav-item ' + (currentTab === 'blog' ? 'active' : '') + '" onclick="switchTab(\'blog\')"><a class="nav-link">文章</a></li>' : ''}
+                                    <li class="nav-item ${currentTab === 'apps' ? 'active' : ''}" onclick="switchTab('apps')"><a class="nav-link">${pvStr().apps}</a></li>
+                                    <li class="nav-item ${currentTab === 'donation' ? 'active' : ''}" onclick="switchTab('donation')"><a class="nav-link">${pvStr().donation}</a></li>
+                                    <li class="nav-item ${currentTab === 'author' ? 'active' : ''}" onclick="switchTab('author')"><a class="nav-link">${pvStr().author}</a></li>
+                                    <li class="nav-item ${currentTab === 'contact' ? 'active' : ''}" onclick="switchTab('contact')"><a class="nav-link">${pvStr().contact}</a></li>
+                                    ${APP_CONFIG.blogUrl ? '<li class="nav-item ' + (currentTab === 'blog' ? 'active' : '') + '" onclick="switchTab(\'blog\')"><a class="nav-link">' + pvStr().blog + '</a></li>' : ''}
                                 </ul>
                             </nav>
                         </div>
