@@ -1,10 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NamaStudio Download Page</title>
+<meta property="og:title" content="NamaRhy ─ 管楽器のためのリズム採点トレーナー（仮）─">
+<meta name="description" content="実際の管楽器の音でプレイする、リズム初見トレーナー（仮公開）。 音程は自由、判定するのは発音のタイミングだけです。">
+<meta property="og:description" content="実際の管楽器の音でプレイする、リズム初見トレーナー（仮公開）。 音程は自由、判定するのは発音のタイミングだけです。">
+<meta property="og:image" content="https://nama1223.com/NamaRhy/NamaRhy192.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <style>
     :root { --primary-color: #01875f; --bg-color: #ffffff; --text-main: #202124; --text-sub: #5f6368; --border-color: #e8eaed; --btn-radius: 8px; }
     body { font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif; background-color: #f2f2f2; margin: 0; padding: 0; color: var(--text-main); }
@@ -26,6 +31,14 @@
     .img-portrait { width: 140px; }
     .img-landscape { width: 250px; }
     .play-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; background-color: rgba(0,0,0,0.6); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 20px; padding-left: 4px; box-sizing: border-box; }
+    
+    .whatsnew-section { padding: 0 24px 24px 24px; }
+    .whatsnew-box { background-color: #f1f8f6; border: 1px solid #cce8e0; border-radius: 8px; padding: 16px; }
+    .whatsnew-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .whatsnew-title { font-size: 16px; font-weight: bold; margin: 0; color: var(--primary-color); }
+    .whatsnew-date { font-size: 13px; color: var(--text-sub); }
+    .whatsnew-text { font-size: 14px; line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; }
+
     .description-section { padding: 0 24px 24px 24px; }
     .description-text { font-size: 14px; line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; }
     .description-text a { color: var(--primary-color); text-decoration: none; font-weight: bold; }
@@ -48,7 +61,76 @@
 </head>
 <body>
 <script>
-const APP_CONFIG = {"appUrl": "/NamaRhy/", "appIcon": "/NamaRhy/NamaRhy512.png", "media": [{"type": "image", "src": "screen-top.jpg"}, {"type": "image", "src": "screen-practice.jpg"}, {"type": "image", "src": "screen-settings.jpg"}], "moreApps": [{"id": "namapo", "icon": "/NamaPo/NamaPo512.png", "url": "/NamaPo/"}, {"id": "namameto", "icon": "/NamaMeto/NamaMetoLogo512.png", "url": "/NamaMeto/NamaMeto.html"}, {"id": "namasoundplus", "icon": "/NamaSoundPlus/NamaSoundPlus512.png", "url": "/NamaSoundPlus/"}], "ja": {"title": "NamaRhy ─ 管楽器のためのリズム採点トレーナー（仮）─", "developer": "生", "buttonText": "Webアプリを起動", "screenshotsTitle": "スクリーンショット/画面説明", "description": "実際の管楽器の音でプレイする、リズム初見トレーナー（仮公開）。\n音程は自由、判定するのは発音のタイミングだけです。\n※音の認識がまだ不完全で、正常にプレイできない場合があります。\n\n■ 遊び方\n難易度（30段階）を選ぶと、ランダムなリズム譜が生成されます。カウントインのあと譜面どおりに楽器を鳴らすと、タイミングの早い／遅いが色つきのミリ秒で表示されたり点数が出ます。\n\n■ 調整機能\n判定基準は「音の出始め／音のピーク」から選択可能。\n中低音の金管楽器など、クリアな発音で吹きにくい楽器の時に「リズムを読む練習」か「合奏で合ってるように聴こえる練習か」を切り替えられます。\n遅れて聴こえる、と言われる人はピークで合わせる練習をしましょう。\n\n端末ごとの判定タイミングのズレを調整するキャリブレーション機能。最初にやっておくと精度が上がります。\n\n練習の記録機能もあります。", "moreAppsTitle": "生 の他のアプリ", "moreAppNames": {"namapo": "NamaPo", "namameto": "NamaMeto", "namasoundplus": "NamaSound+"}, "apkButtonText": "", "whatsnewTitle": "", "whatsnewDate": "", "whatsnewDesc": ""}, "en": {"title": "NamaRhy - Rhythm Scoring Trainer for Winds (Beta) -", "developer": "Nama", "buttonText": "Launch Web App", "screenshotsTitle": "Screenshots & Guide", "description": "A rhythm sight-reading trainer (tentative release) that uses the sounds of actual wind instruments.\n\nPitch is free; only the timing of sound production is judged.\n\n*Sound recognition is still incomplete, and it may not play correctly in some cases.\n\n■ How to Play\nSelect a difficulty level (30 levels), and a random rhythm score will be generated. After the count-in, play the instrument according to the score, and the timing (early/late) will be displayed in colored milliseconds, along with a score.\n\n■ Adjustment Function\nThe judgment criteria can be selected from \"start of sound / peak of sound.\"\n\nWhen playing instruments that are difficult to play with clear articulation, such as mid-to-low range brass instruments, you can switch between \"practicing reading rhythms\" and \"practicing to sound in time with an ensemble.\"\n\nIf people tell you that you sound late, practice matching to the peak.\n\nA calibration function adjusts the timing discrepancy between devices. Doing this at the beginning will improve accuracy.\n\nThere is also a practice record function.", "moreAppsTitle": "More apps by Nama", "moreAppNames": {"namapo": "NamaPo", "namameto": "NamaMetro", "namasoundplus": "NamaSound+"}, "apkButtonText": "", "whatsnewTitle": "", "whatsnewDate": "", "whatsnewDesc": ""}};
+const APP_CONFIG = {
+    "appUrl": "/NamaRhy/",
+    "apkUrl": "",
+    "appIcon": "/NamaRhy/NamaRhy512.png",
+    "media": [
+        {
+            "type": "image",
+            "src": "screen-top.jpg"
+        },
+        {
+            "type": "image",
+            "src": "screen-practice.jpg"
+        },
+        {
+            "type": "image",
+            "src": "screen-settings.jpg"
+        }
+    ],
+    "moreApps": [
+        {
+            "id": "namapo",
+            "icon": "/NamaPo/NamaPo512.png",
+            "url": "/NamaPo/"
+        },
+        {
+            "id": "namameto",
+            "icon": "/NamaMeto/NamaMetoLogo512.png",
+            "url": "/NamaMeto/NamaMeto.html"
+        },
+        {
+            "id": "namasoundplus",
+            "icon": "/NamaSoundPlus/NamaSoundPlus512.png",
+            "url": "/NamaSoundPlus/"
+        }
+    ],
+    "ja": {
+        "title": "NamaRhy ─ 管楽器のためのリズム採点トレーナー（仮）─",
+        "developer": "生",
+        "buttonText": "Webアプリを起動",
+        "screenshotsTitle": "スクリーンショット/画面説明",
+        "description": "実際の管楽器の音でプレイする、リズム初見トレーナー（仮公開）。\n音程は自由、判定するのは発音のタイミングだけです。\n\n■ 遊び方\n難易度（30段階）を選ぶと、ランダムなリズム譜が生成されます。カウントインのあと譜面どおりに楽器を鳴らすと、タイミングの早い／遅いが色つきのミリ秒で表示されたり点数が出ます。\n\n■ 調整機能\n判定基準は「音の出始め／音のピーク」から選択可能。\n中低音の金管楽器など、クリアな発音で吹きにくい楽器の時に「リズムを読む練習」か「合奏で合ってるように聴こえる練習か」を切り替えられます。\n遅れて聴こえる、と言われる人はピークで合わせる練習をしましょう。\n\n端末ごとの判定タイミングのズレを調整するキャリブレーション機能。最初にやっておくと精度が上がります。\n\n練習の記録機能もあります。",
+        "moreAppsTitle": "生 の他のアプリ",
+        "moreAppNames": {
+            "namapo": "NamaPo",
+            "namameto": "NamaMeto",
+            "namasoundplus": "NamaSound+"
+        },
+        "apkButtonText": "",
+        "whatsnewTitle": "",
+        "whatsnewDate": "2026.12.01更新",
+        "whatsnewDesc": "タップモードを追加しました。楽器がなくても、画面タップでリズム練習ができます。\n演奏モードの結果画面に「結果を報告」ボタンを追加しました。報告は判定の改善資料として使います。判定がおかしいと感じた時は、ぜひ協力してください。"
+    },
+    "en": {
+        "title": "NamaRhy - Rhythm Scoring Trainer for Winds (Beta) -",
+        "developer": "Nama",
+        "buttonText": "Launch Web App",
+        "screenshotsTitle": "Screenshots & Guide",
+        "description": "A rhythm sight-reading trainer (tentative release) that uses the sounds of actual wind instruments.\n\nPitch is free; only the timing of sound production is judged.\n\n\n■ How to Play\nSelect a difficulty level (30 levels), and a random rhythm score will be generated. After the count-in, play the instrument according to the score, and the timing (early/late) will be displayed in colored milliseconds, along with a score.\n\n■ Adjustment Function\nThe judgment criteria can be selected from \"start of sound / peak of sound.\"\n\nWhen playing instruments that are difficult to play with clear articulation, such as mid-to-low range brass instruments, you can switch between \"practicing reading rhythms\" and \"practicing to sound in time with an ensemble.\"\n\nIf people tell you that you sound late, practice matching to the peak.\n\nA calibration function adjusts the timing discrepancy between devices. Doing this at the beginning will improve accuracy.\n\nThere is also a practice record function.",
+        "moreAppsTitle": "More apps by Nama",
+        "moreAppNames": {
+            "namapo": "NamaPo",
+            "namameto": "NamaMetro",
+            "namasoundplus": "NamaSound+"
+        },
+        "apkButtonText": "",
+        "whatsnewTitle": "",
+        "whatsnewDate": "Updated on 2026.12.01",
+        "whatsnewDesc": "Added Tap Mode: you can practice rhythm by tapping the screen, no instrument needed.\nAdded a \"Report Result\" button on the result screen in Performance Mode. Reports are used as material to improve judgment accuracy. If a judgment ever feels off, please send a report and help improve it."
+    }
+};
 let currentLang = 'ja';
 </script>
 
@@ -69,6 +151,17 @@ let currentLang = 'ja';
         <h2 id="ui-screenshots-title" class="section-title"></h2>
         <div id="ui-gallery" class="gallery-scroll"></div>
     </div>
+    
+    <div class="whatsnew-section" id="ui-whatsnew-section" style="display: none;">
+        <div class="whatsnew-box">
+            <div class="whatsnew-header">
+                <h3 id="ui-whatsnew-title" class="whatsnew-title"></h3>
+                <span id="ui-whatsnew-date" class="whatsnew-date"></span>
+            </div>
+            <div id="ui-whatsnew-desc" class="whatsnew-text"></div>
+        </div>
+    </div>
+
     <div class="description-section">
         <div id="ui-description" class="description-text"></div>
     </div>
@@ -111,6 +204,16 @@ function renderUI() {
     document.getElementById('ui-screenshots-title').innerText = textData.screenshotsTitle || "";
     document.getElementById('ui-description').innerHTML = textData.description || "";
     document.getElementById('ui-more-apps-title').innerText = textData.moreAppsTitle || "";
+    
+    const whatsnewSec = document.getElementById('ui-whatsnew-section');
+    if (textData.whatsnewDesc && textData.whatsnewDesc.trim() !== "") {
+        whatsnewSec.style.display = 'block';
+        document.getElementById('ui-whatsnew-title').innerText = textData.whatsnewTitle || "";
+        document.getElementById('ui-whatsnew-date').innerText = textData.whatsnewDate || "";
+        document.getElementById('ui-whatsnew-desc').innerText = textData.whatsnewDesc || "";
+    } else {
+        whatsnewSec.style.display = 'none';
+    }
     
     const gallery = document.getElementById('ui-gallery');
     if (gallery.innerHTML.trim() === "") {
