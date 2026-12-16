@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NamaStudio Store GUI Editor V4.1</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <style>
     /* =========================================
        1. エディタ領域のスタイル
@@ -866,6 +868,8 @@ function exportHTML() {
     if (ogImage && !/^https?:\/\//.test(ogImage)) ogImage = ogImage.startsWith('/') ? 'https://nama1223.com' + ogImage : '';
     if (ogImage) ogImage = ogImage.replace('512', '192');
     let ogTags = '';
+    const favicon = exportData.appIcon || '';
+    if (favicon) ogTags += '<link rel="icon" href="' + escAttr(favicon) + '">\n<link rel="apple-touch-icon" href="' + escAttr(favicon) + '">\n';
     if (ogTitle) ogTags += '<meta property="og:title" content="' + escAttr(ogTitle) + '">\n';
     if (ogDesc) ogTags += '<meta name="description" content="' + escAttr(ogDesc) + '">\n<meta property="og:description" content="' + escAttr(ogDesc) + '">\n';
     if (ogImage) ogTags += '<meta property="og:image" content="' + escAttr(ogImage) + '">\n';
